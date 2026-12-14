@@ -1,0 +1,15 @@
+# run outputs (run.py --output_dir default)
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# environments and editors
+.venv/
+venv/
+.env
+.vscode/
+.idea/
+.DS_Store

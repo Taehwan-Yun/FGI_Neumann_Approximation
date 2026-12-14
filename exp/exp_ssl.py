@@ -2,11 +2,11 @@
 
 Each repetition first trains MHGCN (unsupervised, once for all classes), then for every class draws a stratified
 labeled set (--ratio of the nodes), hides the other labels (y = 0) and scores the hidden nodes with each model:
-  FGI    labels propagated on the integrated Laplacian sum_k alpha_k L_k, alpha from the labeled nodes (models/fgi.py)
+  GINA   labels propagated on the integrated Laplacian sum_k alpha_k L_k, alpha from the labeled nodes (models/gina.py)
   MHGCN  labels propagated on a kNN graph of the MHGCN embeddings (models/mhgcn.py)
   ANF    labels propagated on the ANF fused graph, computed once before the repetitions (models/anf.py)
 All three use the same Gaussian field (models/graph_ssl.py) and the same labeled sets. The metric is the AUC on the
-unlabeled nodes. Times: FGI the graph weights per class, MHGCN training plus kNN graph per repetition, ANF the fusion.
+unlabeled nodes. Times: GINA the graph weights per class, MHGCN training plus kNN graph per repetition, ANF the fusion.
 """
 import os
 import random
@@ -21,7 +21,7 @@ from sklearn.model_selection import train_test_split
 
 from data.dataset import describe, load_dataset
 from models.anf import Affinity_Network_Fusion
-from models.fgi import fgi_weights, graph_integration
+from models.gina import gina_weights, graph_integration
 from models.graph_ssl import graph_construct, graph_SSL
 from models.mhgcn import edge_samples, mhgcn_embedding, train_mhgcn
 from utils.results import new_table, print_summary, save_config, save_tables
@@ -46,7 +46,7 @@ def auc_score(y_real, y_pred):
 
 
 def run(args):
-    models = [m for m in ["FGI", "MHGCN", "ANF"] if m in args.models]
+    models = [m for m in ["GINA", "MHGCN", "ANF"] if m in args.models]
     exp_name = args.exp_name or f"{args.dataset}_ratio{args.ratio:g}_rep{args.num_rep}_seed{args.seed}"
     out_dir = os.path.join(_path(args.output_dir), exp_name)
     set_seed(args.seed)
@@ -60,9 +60,9 @@ def run(args):
 
     classes = list(range(num_class))
     tables = {f"AUC_{m}": new_table(args.num_rep, classes) for m in models}
-    if "FGI" in models:
-        tables["Time_FGI"] = new_table(args.num_rep, classes)
-        tables.update({f"alpha_FGI_graph{k}": new_table(args.num_rep, classes) for k in range(len(L))})
+    if "GINA" in models:
+        tables["Time_GINA"] = new_table(args.num_rep, classes)
+        tables.update({f"alpha_GINA_graph{k}": new_table(args.num_rep, classes) for k in range(len(L))})
     if "MHGCN" in models:
         tables["Time_MHGCN"] = new_table(args.num_rep, ["seconds"])
     if "ANF" in models:
@@ -101,14 +101,14 @@ def run(args):
             y[unlabeled] = 0
             y_real = target[unlabeled]
 
-            if "FGI" in models:
+            if "GINA" in models:
                 start = time.time()
-                alpha = fgi_weights(L, y, labeled)
-                tables["Time_FGI"].iloc[i, j] = time.time() - start
+                alpha = gina_weights(L, y, labeled)
+                tables["Time_GINA"].iloc[i, j] = time.time() - start
                 for k, a in enumerate(alpha):
-                    tables[f"alpha_FGI_graph{k}"].iloc[i, j] = a
+                    tables[f"alpha_GINA_graph{k}"].iloc[i, j] = a
                 f = graph_SSL(graph_integration(L, alpha), y, mu=args.mu)
-                tables["AUC_FGI"].iloc[i, j] = auc_score(y_real, f[unlabeled])
+                tables["AUC_GINA"].iloc[i, j] = auc_score(y_real, f[unlabeled])
             if "MHGCN" in models:
                 f = graph_SSL(L_MHGCN, y, mu=args.mu)
                 tables["AUC_MHGCN"].iloc[i, j] = auc_score(y_real, f[unlabeled])

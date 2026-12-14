@@ -1,18 +1,18 @@
 """Command-line arguments of run.py. The defaults are the settings of the original experiment code."""
 import argparse
 
-MODELS = ["FGI", "MHGCN", "ANF"]
+MODELS = ["GINA", "MHGCN", "ANF"]
 
 
 def build_parser():
     ap = argparse.ArgumentParser(
-        description="Semi-supervised node classification on multiple graphs: FGI (proposed) and the comparison "
+        description="Semi-supervised node classification on multiple graphs: GINA (proposed) and the comparison "
                     "models MHGCN and ANF. Each repetition draws a new labeled set for every class.")
     # data and protocol
     ap.add_argument("--dataset", default="MIPS", choices=["MIPS", "Cora"], help="dataset (data/README.md)")
     ap.add_argument("--data_dir", default="data", help="folder of the .mat files (relative to the repo root)")
     ap.add_argument("--models", nargs="+", default=MODELS, choices=MODELS,
-                    help="models to run (any of FGI MHGCN ANF). Leaving a model out does not change the others' "
+                    help="models to run (any of GINA MHGCN ANF). Leaving a model out does not change the others' "
                          "results for the same seed")
     ap.add_argument("--ratio", type=float, default=0.2,
                     help="share of the nodes that are labeled, drawn per class and repetition (stratified)")

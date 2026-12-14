@@ -1,1 +1,1 @@
-"""FGI (proposed) and the comparison models MHGCN and ANF."""
+"""GINA (proposed) and the comparison models MHGCN and ANF."""

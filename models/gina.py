@@ -1,4 +1,4 @@
-"""FGI (Fast Graph Integration), the proposed model.
+"""GINA (fast Graph Integration with Neumann Approximation), the proposed model.
 
 The graphs are combined into one Laplacian L = sum_k alpha_k L_k, and the labels are propagated on it with the
 Gaussian field (models/graph_ssl.py). The graph weights alpha come in closed form from the labeled nodes only:
@@ -60,6 +60,6 @@ def graph_integration(L, alpha):
     return csc_matrix(L_integration)
 
 
-def fgi_weights(L, y, labeled):
-    """the graph weights FGI uses: softmax of the closed-form SGF weights"""
+def gina_weights(L, y, labeled):
+    """the graph weights GINA uses: softmax of the closed-form SGF weights"""
     return softmax(SGF(L, y, labeled))
